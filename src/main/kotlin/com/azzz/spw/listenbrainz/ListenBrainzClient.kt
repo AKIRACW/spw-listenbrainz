@@ -1,20 +1,14 @@
 package com.azzz.spw.listenbrainz
 
-import java.net.URI
-import java.net.http.HttpClient
-import java.net.http.HttpRequest
-import java.net.http.HttpResponse.BodyHandlers
+import java.net.HttpURLConnection
+import java.net.URL
 import java.nio.charset.StandardCharsets
-import java.time.Duration
 
 /**
- * ListenBrainz HTTP 客户端。仅使用 JDK 自带的 [HttpClient]，不引入第三方 JSON 或网络库。
+ * ListenBrainz HTTP 客户端。使用兼容范围更广的 [HttpURLConnection]，不依赖 `java.net.http.HttpClient`，
+ * 也不引入第三方 JSON 或网络库。
  */
 class ListenBrainzClient {
-
-    private val http: HttpClient = HttpClient.newBuilder()
-        .connectTimeout(Duration.ofSeconds(10))
-        .build()
 
     /** 校验当前 User Token 是否可用。 */
     fun validateToken(token: String): Boolean {
@@ -39,29 +33,39 @@ class ListenBrainzClient {
         body: String?
     ): Boolean {
         return try {
-            val builder = HttpRequest.newBuilder(URI.create(BASE_URL + path))
-                .header("Authorization", "Token $token")
-                .header("Accept", "application/json")
-                .timeout(Duration.ofSeconds(15))
+            val connection = (URL(BASE_URL + path).openConnection() as HttpURLConnection).apply {
+                requestMethod = method
+                connectTimeout = 10_000
+                readTimeout = 15_000
+                useCaches = false
+                setRequestProperty("Authorization", "Token $token")
+                setRequestProperty("Accept", "application/json")
+            }
 
-            val request = if (body == null) {
-                builder.GET()
-            } else {
-                builder.header("Content-Type", "application/json")
-                    .POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8))
-            }.build()
+            try {
+                if (body != null) {
+                    connection.doOutput = true
+                    connection.setRequestProperty("Content-Type", "application/json")
+                    val payload = body.toByteArray(StandardCharsets.UTF_8)
+                    connection.outputStream.use { stream ->
+                        stream.write(payload)
+                    }
+                }
 
-            val response = http.send(request, BodyHandlers.ofString(StandardCharsets.UTF_8))
-            response.statusCode() in 200..299
+                val success = connection.responseCode in 200..299
+                val responseStream = if (success) connection.inputStream else connection.errorStream
+                responseStream?.use { it.readBytes() }
+                success
+            } finally {
+                connection.disconnect()
+            }
         } catch (e: Exception) {
             println("[ListenBrainz] 请求失败: ${e.message}")
             false
         }
     }
 
-    fun close() {
-        http.close()
-    }
+    fun close() = Unit
 
     private fun json(value: String): String {
         val escaped = value

@@ -9,7 +9,7 @@ plugins {
 }
 
 group = "com.azzz.spw.listenbrainz"
-version = "1.0.0"
+version = "1.0.1"
 
 java {
     sourceCompatibility = JavaVersion.VERSION_25
@@ -39,7 +39,7 @@ spmod {
     PluginId = "com.azzz.spw.listenbrainz"
     PluginName = "ListenBrainz Scrobbler"
     PluginDescription = "把椒盐音乐 Windows 版的播放记录同步到 ListenBrainz"
-    PluginVersion = "1.0.0"
+    PluginVersion = "1.0.1"
     PluginProvider = "azzz"
     PluginHasConfig = true
     PluginPermissions = listOf(PluginPermission.LIBRARY_READ)

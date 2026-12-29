@@ -200,7 +200,7 @@ class ScrobbleController {
                 "duration": $durationSeconds,
                 "music_service_name": "Salt Player",
                 "submission_client": "spw-listenbrainz",
-                "submission_client_version": "1.0.0"
+                "submission_client_version": "1.0.1"
               }
             }
         """.trimIndent()

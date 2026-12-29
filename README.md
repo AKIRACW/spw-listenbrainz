@@ -8,7 +8,7 @@ Salt Player for Windows（椒盐音乐桌面版，SPW）Workshop 插件：读取
 - 播放达到门槛后提交完整听歌记录
 - 支持在插件配置页填写、保存和测试 ListenBrainz User Token
 - 所有网络请求在插件后台单线程执行，不阻塞播放线程
-- 不引入第三方网络或 JSON 库，仅使用 JDK `HttpClient` 和手写 JSON
+- 不引入第三方网络或 JSON 库，使用 JDK `HttpURLConnection` 和手写 JSON
 
 ## 目录结构
 
@@ -53,7 +53,7 @@ Linux / macOS：
 构建产物位于：
 
 ```text
-build/libs/plugin-com.azzz.spw.listenbrainz-1.0.0.spmod
+build/libs/plugin-com.azzz.spw.listenbrainz-1.0.1.spmod
 ```
 
 ## 安装与配置
