@@ -1,0 +1,47 @@
+{
+  "configs": [
+    {
+      "title": "ListenBrainz",
+      "config": "config.json",
+      "preferences": [
+        {
+          "type": "switch",
+          "key": "enabled",
+          "title": "启用同步",
+          "summary": "关闭后不再上报正在播放或听歌记录",
+          "default_value": true
+        },
+        {
+          "type": "edittext",
+          "key": "token",
+          "title": "User Token",
+          "summary": "在 listenbrainz.org/settings 获取；Token 只保存在本机插件配置中",
+          "default_value": ""
+        },
+        {
+          "type": "switch",
+          "key": "playing_now",
+          "title": "上报正在播放",
+          "summary": "切歌时向 ListenBrainz 发送 playing_now 状态",
+          "default_value": true
+        },
+        {
+          "type": "seekbar",
+          "key": "threshold_percent",
+          "title": "播放进度阈值",
+          "summary": "播放到该比例（或 4 分钟，取较早者）后记录一次",
+          "default_value": 50.0,
+          "min": 0.0,
+          "max": 100.0
+        },
+        {
+          "type": "button",
+          "title": "测试 Token",
+          "summary": "校验当前 Token 是否可用",
+          "arrow_type": "none",
+          "on_click": "com.azzz.spw.listenbrainz.MainPlugin.onTestConnection"
+        }
+      ]
+    }
+  ]
+}
